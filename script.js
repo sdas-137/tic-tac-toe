@@ -132,64 +132,84 @@ function Player(playerName, token) {
 }
 
 
-// Function to play a single round
+// Game object using factory function
 
-function playRound(player1, player2) {
-
-    let selectedPlayer = player1;
-
-    // Play each turn
-    while (gameboard.checkWinCondition(player1, player2) === -1) {
-
-        // Repeatedly query until valid input
-        while (true) {
-            const [inputRow, inputCol] = getInput(selectedPlayer);
-            if (gameboard.addToken(inputRow, inputCol, selectedPlayer)) break;
-        }
-
-        // Toggle selected player
-        if (selectedPlayer === player1) selectedPlayer = player2;
-        else selectedPlayer = player1;
-
-    }
-
-    const roundResult = gameboard.checkWinCondition(player1, player2);
-
-    if (roundResult === 1) player1.incrementScore();
-    else if (roundResult === 2) player2.incrementScore();
-
-    gameboard.resetBoard();
-
-}
-
-
-// Game control function
-
-function gameControl(player1Name, player2Name, rounds) {
+function Game (player1Name, player2Name) {
 
     const player1 = Player(player1Name, "O");
     const player2 = Player(player2Name, "X");
 
-    while (rounds--) playRound(player1, player2);
+    let selectedPlayer = player1;
 
-    // Return winning player or draw
-    if (player1.getScore() > player2.getScore()) return 1;
-    else if (player1.getScore() < player2.getScore()) return 2;
+    function getSelectedPlayer() {
+        return selectedPlayer;
+    }
 
-    return 0;
+    // Function to play a single round
+    function playRound(inputRow, inputCol) {
+
+        if (gameboard.addToken(inputRow, inputCol, selectedPlayer)) {
+            console.log(selectedPlayer.getPlayerName());
+
+            // Toggle selected player
+            if (selectedPlayer === player1) selectedPlayer = player2;
+            else selectedPlayer = player1;
+
+            console.log(selectedPlayer.getPlayerName());
+        };
+
+        const roundResult = gameboard.checkWinCondition(player1, player2);
+
+        if (roundResult === 1) player1.incrementScore();
+        else if (roundResult === 2) player2.incrementScore();
+
+    }
+
+    return {getSelectedPlayer, playRound};
+
+};
+
+
+// Function to play game in DOM
+
+function playGame() {
+
+    const newGameButton = document.querySelector(".new-game-button");
+    const form = document.querySelector("form");
+    const player1Input = document.querySelector("#player1");
+    const player2Input = document.querySelector("#player2");
+    const gameContainer = document.querySelector(".game-container");
+
+    // Game start screen
+    let player1Name = "Player 1";
+    let player2Name = "Player 2";
+    newGameButton.addEventListener("click", () => {
+        form.setAttribute("hidden", "");
+        player1Name = player1Input.value;
+        player2Name = player2Input.value;
+        gameContainer.removeAttribute("hidden");
+    });
+
+    // Game instance
+    const game = Game(player1Name, player2Name);
     
+    const currentPlayer = document.querySelector(".current-player");
+    const cells = document.querySelectorAll(".cell");
+    cells.forEach((cell) => {
+
+        const row = Number(cell.dataset.row);
+        const col = Number(cell.dataset.col);
+
+        cell.addEventListener("click", () => {
+
+            game.playRound(row, col);
+            currentPlayer.textContent = game.getSelectedPlayer().getPlayerName();
+            cell.textContent = gameboard.getBoard()[row][col];
+
+        });
+
+    });
+
 }
 
-
-// Function to get user input
-
-function getInput(player) {
-
-    const row = Number(prompt(`Enter row for ${player.getPlayerName()}:`, 0));
-    const col = Number(prompt(`Enter column for ${player.getPlayerName()}:`, 0));
-
-    return [row, col];
-
-}
-
-gameControl("Player 1", "Player 2", 3);
+playGame();
