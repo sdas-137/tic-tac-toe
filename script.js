@@ -149,19 +149,14 @@ function Game (player1Name, player2Name) {
     function playRound(inputRow, inputCol) {
 
         if (gameboard.addToken(inputRow, inputCol, selectedPlayer)) {
-            console.log(selectedPlayer.getPlayerName());
 
             // Toggle selected player
             if (selectedPlayer === player1) selectedPlayer = player2;
             else selectedPlayer = player1;
 
-            console.log(selectedPlayer.getPlayerName());
         };
 
-        const roundResult = gameboard.checkWinCondition(player1, player2);
-
-        if (roundResult === 1) player1.incrementScore();
-        else if (roundResult === 2) player2.incrementScore();
+        return gameboard.checkWinCondition(player1, player2);
 
     }
 
@@ -179,22 +174,37 @@ function playGame() {
     const player1Input = document.querySelector("#player1");
     const player2Input = document.querySelector("#player2");
     const gameContainer = document.querySelector(".game-container");
+    const cells = document.querySelectorAll(".cell");
+    const currentPlayer = document.querySelector(".current-player");
+    const finalContainer = document.querySelector(".final-container");
+    const winnerMessage = document.querySelector(".winner-message");
+    const resetButton = document.querySelector(".reset-button");
 
     // Game start screen
+    let game;
     let player1Name = "Player 1";
     let player2Name = "Player 2";
+
     newGameButton.addEventListener("click", () => {
-        form.setAttribute("hidden", "");
+
+        // Reset cells to empty
+        cells.forEach((cell) => cell.textContent = "-");
+
         player1Name = player1Input.value;
         player2Name = player2Input.value;
-        gameContainer.removeAttribute("hidden");
-    });
 
-    // Game instance
-    const game = Game(player1Name, player2Name);
+        currentPlayer.textContent = player1Name;
+
+        // Create game instance
+        game = Game(player1Name, player2Name);
+
+        form.setAttribute("hidden", "");
+        gameContainer.removeAttribute("hidden");
+
+    });
     
-    const currentPlayer = document.querySelector(".current-player");
-    const cells = document.querySelectorAll(".cell");
+    // Cell click behaviour
+    let gameResult;
     cells.forEach((cell) => {
 
         const row = Number(cell.dataset.row);
@@ -202,11 +212,34 @@ function playGame() {
 
         cell.addEventListener("click", () => {
 
-            game.playRound(row, col);
+            gameResult = game.playRound(row, col);
+
             currentPlayer.textContent = game.getSelectedPlayer().getPlayerName();
             cell.textContent = gameboard.getBoard()[row][col];
+            
+            // Game win condition
+            if (gameResult !== -1) {
+
+                gameboard.resetBoard();
+
+                if (gameResult === 1) winnerMessage.textContent = `${player1Name} is the winner!`;
+                else if (gameResult === 2) winnerMessage.textContent = `${player2Name} is the winner!`;
+                else winnerMessage.textContent = `It's a draw!`;
+
+                gameContainer.setAttribute("hidden", "");
+                finalContainer.removeAttribute("hidden");
+
+            }
 
         });
+
+    });
+
+    // Final screen
+    resetButton.addEventListener("click", () => {
+
+        finalContainer.setAttribute("hidden", "");
+        form.removeAttribute("hidden");
 
     });
 
