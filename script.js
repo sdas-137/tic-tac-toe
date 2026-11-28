@@ -170,15 +170,16 @@ function Game (player1Name, player2Name) {
 function playGame() {
 
     const newGameButton = document.querySelector(".new-game-button");
-    const form = document.querySelector("form");
+    const startContainer = document.querySelector("form");
     const player1Input = document.querySelector("#player1");
     const player2Input = document.querySelector("#player2");
     const gameContainer = document.querySelector(".game-container");
     const cells = document.querySelectorAll(".cell");
-    const currentPlayer = document.querySelector(".current-player");
+    const currentPlayerMessage = document.querySelector(".current-player");
     const finalContainer = document.querySelector(".final-container");
     const winnerMessage = document.querySelector(".winner-message");
     const resetButton = document.querySelector(".reset-button");
+
 
     // Game start screen
     let game;
@@ -188,22 +189,28 @@ function playGame() {
     newGameButton.addEventListener("click", () => {
 
         // Reset cells to empty
-        cells.forEach((cell) => cell.textContent = "-");
+        cells.forEach((cell) => {
+            cell.textContent = "-";
+            cell.removeAttribute("disabled");
+        });
 
         player1Name = player1Input.value;
         player2Name = player2Input.value;
 
-        currentPlayer.textContent = player1Name;
+        // Initialize current player message
+        currentPlayerMessage.removeAttribute("hidden");
+        currentPlayerMessage.textContent = `${player1Name}'s turn! (O)`;
 
         // Create game instance
         game = Game(player1Name, player2Name);
 
-        form.setAttribute("hidden", "");
+        startContainer.setAttribute("hidden", "");
         gameContainer.removeAttribute("hidden");
 
     });
     
-    // Cell click behaviour
+
+    // Cell click behaviour, this should progress the game
     let gameResult;
     cells.forEach((cell) => {
 
@@ -212,21 +219,25 @@ function playGame() {
 
         cell.addEventListener("click", () => {
 
-            gameResult = game.playRound(row, col);
+            gameResult = game.playRound(row, col); // Play round on clicking cell
 
-            currentPlayer.textContent = game.getSelectedPlayer().getPlayerName();
+            // Update board visual
             cell.textContent = gameboard.getBoard()[row][col];
+            currentPlayerMessage.textContent = `${game.getSelectedPlayer().getPlayerName()}'s turn! (${game.getSelectedPlayer().getToken()})`;
             
             // Game win condition
             if (gameResult !== -1) {
 
+                // Freeze and reset board
                 gameboard.resetBoard();
+                cells.forEach((cell) => cell.setAttribute("disabled", ""));
+                currentPlayerMessage.setAttribute("hidden", "");
 
-                if (gameResult === 1) winnerMessage.textContent = `${player1Name} is the winner!`;
-                else if (gameResult === 2) winnerMessage.textContent = `${player2Name} is the winner!`;
+                // Winner message
+                if (gameResult === 1) winnerMessage.textContent = `${player1Name} (O) is the winner!`;
+                else if (gameResult === 2) winnerMessage.textContent = `${player2Name} (X) is the winner!`;
                 else winnerMessage.textContent = `It's a draw!`;
 
-                gameContainer.setAttribute("hidden", "");
                 finalContainer.removeAttribute("hidden");
 
             }
@@ -235,11 +246,16 @@ function playGame() {
 
     });
 
-    // Final screen
+
+    // Ending screen
     resetButton.addEventListener("click", () => {
 
+        player1Input.value = player1Name;
+        player2Input.value = player2Name;
+
+        gameContainer.setAttribute("hidden", "");
         finalContainer.setAttribute("hidden", "");
-        form.removeAttribute("hidden");
+        startContainer.removeAttribute("hidden");
 
     });
 
