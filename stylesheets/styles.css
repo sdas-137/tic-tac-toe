@@ -9,6 +9,9 @@
     --heading-bg-color: #E9870F;
     --heading-border-color: #884B00;
     --main-bg-color: #EDA600;
+    --text-input-bg-color: #FECB78;
+    --text-input-border-color: #965301;
+    --text-input-focus-border-color: #FF6200;
     --button-bg-color: #E8860A;
     --button-hover-bg-color: #E17C02;
     --button-border-color: #A35A00;
@@ -77,6 +80,37 @@ button:hover {
     background-color: var(--button-hover-bg-color);
 }
 
+.starter-container {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.field {
+    margin-top: 1rem;
+}
+
+input[type="text"] {
+    color: inherit;
+    background-color: var(--text-input-bg-color);
+    border: 2px solid var(--text-input-border-color);
+}
+
+input[type="text"]:focus,
+input[type="text"]:focus-visible {
+    outline: 2px solid var(--text-input-focus-border-color);
+}
+
+.new-game-button {
+    margin-top: 2.5rem;
+}
+
+.reset-scores-button {
+    margin-top: 1rem;
+    margin-bottom: 2rem;
+}
+
 .game-container {
     display: flex;
     flex-direction: column;
@@ -123,4 +157,5 @@ button:hover {
 
 .reset-game-button {
     margin-top: 2rem;
+    margin-bottom: 2rem;
 }
