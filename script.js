@@ -183,6 +183,7 @@ function playGame() {
     const CELL_BACKGROUND_COLOR_WIN = "#FF5500";
 
     const newGameButton = document.querySelector(".new-game-button");
+    const resetScoresButton = document.querySelector(".reset-scores-button");
     const startContainer = document.querySelector("form");
     const player1Input = document.querySelector("#player1");
     const player2Input = document.querySelector("#player2");
@@ -194,12 +195,11 @@ function playGame() {
     const winnerMessage = document.querySelector(".winner-message");
     const playerScoresMessage = document.querySelector(".player-scores");
     const resetGameButton = document.querySelector(".reset-game-button");
-    const resetScoresButton = document.querySelector(".reset-scores-button");
 
 
     // Helper function to update player scores
     function updatePlayerScoresMessage() {
-        playerScoresMessage.textContent = `Scores:\n${player1Name} (O): ${player1.getScore()}\n${player2Name} (X): ${player2.getScore()}`;
+        playerScoresMessage.textContent = `${player1Name} (O): ${player1.getScore()}\n${player2Name} (X): ${player2.getScore()}`;
     }
 
     // Helper function to return to main screen
@@ -297,6 +297,17 @@ function playGame() {
         quitGameButton.removeAttribute("hidden");
 
     });
+
+
+    // Reset scores button
+    resetScoresButton.addEventListener("click", () => {
+
+        player1.resetScore();
+        player2.resetScore();
+
+        updatePlayerScoresMessage();
+
+    });
     
 
     // Cell click behaviour, this should progress the game
@@ -348,15 +359,6 @@ function playGame() {
 
     // Ending screen
     resetGameButton.addEventListener("click", returnToMainScreen);
-
-    resetScoresButton.addEventListener("click", () => {
-
-        player1.resetScore();
-        player2.resetScore();
-
-        updatePlayerScoresMessage();
-
-    });
 
 }
 

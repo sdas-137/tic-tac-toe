@@ -9,7 +9,13 @@
     <title>Tic Tac Toe</title>
 </head>
 <body>
-    <h1>Tic-Tac-Toe!</h1>
+    <div class="header">
+        <h1>Tic-Tac-Toe!</h1>
+        <div class="score-container">
+            <div class="score-heading">Scores</div>
+            <div class="player-scores">Player 1 (O): 0<br>Player 2 (X): 0</div>
+        </div>
+    </div>
     <form>
         <div>
             <label for="player1">Player 1 (O):</label>
@@ -20,6 +26,7 @@
             <input type="text" name="player2" id="player2" required value="Player 2">
         </div>
         <button type="reset" class="new-game-button">New Game</button>
+        <button type="button" class="reset-scores-button">Reset Scores</button>
     </form>
     <div class="game-container" hidden>
         <div class="game-board-container">
@@ -42,11 +49,9 @@
         <div class="current-player"></div>
         <button class="quit-game-button">Quit Game</button>
     </div>
-    <div class="player-scores">Scores:<br>Player 1 (O): 0<br>Player 2 (X): 0</div>
     <div class="final-container" hidden>
         <div class="winner-message"></div>
         <button class="reset-game-button">Play Again</button>
-        <button class="reset-scores-button">Reset Scores</button>
     </div>
 </body>
 </html>

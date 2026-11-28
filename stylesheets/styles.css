@@ -1,30 +1,94 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Protest+Riot&display=swap');
+
+/* Font for board tokens */
+@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
+
 :root {
-    --heading-bg-color: #999999;
-    --main-bg-color: #BABABA;
-    --game-container-bg-color: #CCCCCC;
+    --main-font-color: #802800;
+    --heading-bg-color: #E9870F;
+    --heading-border-color: #884B00;
+    --main-bg-color: #EDA600;
+    --button-bg-color: #E8860A;
+    --button-hover-bg-color: #E17C02;
+    --button-border-color: #A35A00;
     --scores-container-bg-color: #FFC100;
     --cell-token-color: #802400;
     --cell-border-color: #B06100;
     --cell-hover-bg-color: #FFCC80;
 }
 
+[hidden] {
+    display: none !important; /* Flexbox overrides hidden attribute for some reason */
+}
+
 body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    font-family: 'Protest Riot';
+    font-size: 1.6rem;
+    color: var(--main-font-color);
     background-color: var(--main-bg-color);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 h1 {
     background-color: var(--heading-bg-color);
+    height: fit-content;
+    width: fit-content;
+    margin-left: 1rem;
+    padding: 0.3rem 1rem;
+    border: 4px solid var(--heading-border-color);
+    border-radius: 1rem;
+}
+
+.score-container {
+    border-left: 4px solid var(--heading-border-color);
+    border-bottom: 4px solid var(--heading-border-color);
+    border-radius: 0 0 0 1.2rem;
+}
+
+.score-heading {
+    background-color: var(--heading-bg-color);
+    text-align: center;
+}
+
+.player-scores {
+    white-space: pre-line;
+    background-color: var(--scores-container-bg-color);
+    width: fit-content;
+    padding: 0.5rem 1rem 0.5rem 1rem;
+    text-align: center;
+    border-radius: 0 0 0 1rem;
+}
+
+button {
+    color: inherit;
+    background-color: var(--button-bg-color);
+    border: 2px solid var(--button-border-color);
+    border-radius: 0.2rem;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: var(--button-hover-bg-color);
 }
 
 .game-container {
-    background-color: var(--game-container-bg-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .game-board-container {
-    border: 1px solid var(--cell-border-color);
+    border: 2px solid var(--cell-border-color);
+    border-radius: 2px;
     width: fit-content;
+    margin-top: 2rem;
+    margin-bottom: 1.5rem;
 }
 
 .row {
@@ -32,20 +96,31 @@ h1 {
 }
 
 .cell {
-	border: 1px solid var(--cell-border-color);
+	border: 2px solid var(--cell-border-color);
+    border-radius: 0;
 	padding: 0;
-    cursor: pointer;
-	font-family: sans-serif;
+	font-family: 'Permanent Marker', sans-serif;
     color: var(--cell-token-color);
-    height: 2em;
-    width: 2em;
+    font-size: 2rem;
+    width: 4rem;
+    aspect-ratio: 1 / 1;
 }
 
 .cell:not([disabled]):hover {
     background-color: var(--cell-hover-bg-color) !important;
 }
 
-.player-scores {
-    white-space: pre-line;
-    background-color: var(--scores-container-bg-color);
+.quit-game-button {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+}
+
+.final-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.reset-game-button {
+    margin-top: 2rem;
 }
