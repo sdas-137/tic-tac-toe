@@ -156,7 +156,7 @@ function Game (player1, player2) {
             if (selectedPlayer === player1) selectedPlayer = player2;
             else selectedPlayer = player1;
 
-        };
+        }
 
         const roundResult = gameboard.checkWinCondition(player1, player2);
 
@@ -183,10 +183,12 @@ function playGame() {
     const gameContainer = document.querySelector(".game-container");
     const cells = document.querySelectorAll(".cell");
     const currentPlayerMessage = document.querySelector(".current-player");
+    const quitGameButton = document.querySelector(".quit-game-button");
     const finalContainer = document.querySelector(".final-container");
     const winnerMessage = document.querySelector(".winner-message");
     const playerScoresMessage = document.querySelector(".player-scores");
-    const resetButton = document.querySelector(".reset-button");
+    const resetGameButton = document.querySelector(".reset-game-button");
+    const resetScoresButton = document.querySelector(".reset-scores-button");
 
 
     // Game start screen
@@ -197,6 +199,11 @@ function playGame() {
     // Create player instances
     const player1 = Player("O");
     const player2 = Player("X");
+
+    // Helper function to update player scores
+    function updatePlayerScoresMessage() {
+        playerScoresMessage.textContent = `Scores:\n${player1Name} (O): ${player1.getScore()}\n${player2Name} (X): ${player2.getScore()}`;
+    }
 
     newGameButton.addEventListener("click", () => {
 
@@ -210,8 +217,13 @@ function playGame() {
         player1Name = player1Input.value;
         player2Name = player2Input.value;
 
+        if (player1Name === "") player1Name = "Player 1";
+        if (player2Name === "") player2Name = "Player 2";
+
         player1.setPlayerName(player1Name);
         player2.setPlayerName(player2Name);
+
+        updatePlayerScoresMessage();
 
         // Initialize current player message
         currentPlayerMessage.removeAttribute("hidden");
@@ -222,6 +234,7 @@ function playGame() {
 
         startContainer.setAttribute("hidden", "");
         gameContainer.removeAttribute("hidden");
+        quitGameButton.removeAttribute("hidden");
 
     });
     
@@ -252,9 +265,9 @@ function playGame() {
                 if (gameResult === 1) winnerMessage.textContent = `${player1Name} (O) is the winner!`;
                 else if (gameResult === 2) winnerMessage.textContent = `${player2Name} (X) is the winner!`;
                 else winnerMessage.textContent = `It's a draw!`;
-                playerScoresMessage.style.whiteSpace = "pre-line";
-                playerScoresMessage.textContent = `Scores:\n${player1Name} (O): ${player1.getScore()}\n${player2Name} (X): ${player2.getScore()}`;
+                updatePlayerScoresMessage();
 
+                quitGameButton.setAttribute("hidden", "");
                 finalContainer.removeAttribute("hidden");
 
             }
@@ -263,9 +276,8 @@ function playGame() {
 
     });
 
-
-    // Ending screen
-    resetButton.addEventListener("click", () => {
+    // Helper function to return to main screen
+    function returnToMainScreen() {
 
         // Save previous names
         player1Input.value = player1Name;
@@ -274,6 +286,23 @@ function playGame() {
         gameContainer.setAttribute("hidden", "");
         finalContainer.setAttribute("hidden", "");
         startContainer.removeAttribute("hidden");
+
+    }
+
+    // Quit game button
+    quitGameButton.addEventListener("click", () => gameboard.resetBoard());
+    quitGameButton.addEventListener("click", returnToMainScreen);
+
+
+    // Ending screen
+    resetGameButton.addEventListener("click", returnToMainScreen);
+
+    resetScoresButton.addEventListener("click", () => {
+
+        player1.resetScore();
+        player2.resetScore();
+
+        updatePlayerScoresMessage();
 
     });
 
