@@ -179,8 +179,8 @@ function Game (player1, player2) {
 
 function playGame() {
 
-    const CELL_BACKGROUND_COLOR_DEFAULT = "gray";
-    const CELL_BACKGROUND_COLOR_WIN = "red";
+    const CELL_BACKGROUND_COLOR_DEFAULT = "#FFDC8A";
+    const CELL_BACKGROUND_COLOR_WIN = "#FF5500";
 
     const newGameButton = document.querySelector(".new-game-button");
     const startContainer = document.querySelector("form");
@@ -268,7 +268,7 @@ function playGame() {
 
         // Reset cells to empty and color board to default
         cells.forEach((cell) => {
-            cell.textContent = "-";
+            cell.textContent = "";
             cell.style.backgroundColor = CELL_BACKGROUND_COLOR_DEFAULT;
             cell.removeAttribute("disabled");
         });
