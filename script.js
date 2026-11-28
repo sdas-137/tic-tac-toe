@@ -52,6 +52,9 @@ const gameboard = (function () {
     0 : draw
     1 : player1 wins
     2 : player2 wins
+    Note for outputs 1 and 2, we also return the winning row/column/diagonal
+    which helps in highlighting it in the DOM
+    eg. [2, 'r1'] means that player 2 has all X in row 1 (2nd row) of the board
     */
 
     function checkWinCondition(player1, player2) {
@@ -63,36 +66,36 @@ const gameboard = (function () {
         }
 
         // Check rows
-        for (const row of board) {
-            if (row[0] !== "-" && row[0] === row[1] && row[1] === row[2]) {
-                return checkPlayerWin(row[0]);
+        for (let rowIndex = 0; rowIndex < 3; rowIndex++) {
+            if (board[rowIndex][0] !== "-" && board[rowIndex][0] === board[rowIndex][1] && board[rowIndex][1] === board[rowIndex][2]) {
+                return [checkPlayerWin(board[rowIndex][0]), `r${rowIndex}`];
             }
         }
 
         // Check columns
         for (let colIndex = 0; colIndex < 3; colIndex++) {
             if (board[0][colIndex] !== "-" && board[0][colIndex] === board[1][colIndex] && board[1][colIndex] === board[2][colIndex]) {
-                return checkPlayerWin(board[0][colIndex]);
+                return [checkPlayerWin(board[0][colIndex]), `c${colIndex}`];
             }
         }
 
         // Check diagonals
         if (board[0][0] !== "-" && board[0][0] === board[1][1] && board[1][1] === board[2][2]) {
-            return checkPlayerWin(board[0][0]);
+            return [checkPlayerWin(board[0][0]), `d0`];
         }
         if (board[0][2] !== "-" && board[0][2] === board[1][1] && board[1][1] === board[2][0]) {
-            return checkPlayerWin(board[0][2]);
+            return [checkPlayerWin(board[0][2]), `d1`];
         }
 
         // Check continue by searching for empty cell
         for (const row of board) {
             for (const cell of row) {
-                if (cell === "-") return -1;
+                if (cell === "-") return [-1];
             }
         }
 
         // Draw
-        return 0;
+        return [0];
 
     }
 
@@ -158,7 +161,7 @@ function Game (player1, player2) {
 
         }
 
-        const roundResult = gameboard.checkWinCondition(player1, player2);
+        const roundResult = gameboard.checkWinCondition(player1, player2)[0];
 
         if (roundResult === 1) player1.incrementScore();
         else if (roundResult === 2) player2.incrementScore();
@@ -176,6 +179,9 @@ function Game (player1, player2) {
 
 function playGame() {
 
+    const CELL_BACKGROUND_COLOR_DEFAULT = "gray";
+    const CELL_BACKGROUND_COLOR_WIN = "red";
+
     const newGameButton = document.querySelector(".new-game-button");
     const startContainer = document.querySelector("form");
     const player1Input = document.querySelector("#player1");
@@ -191,6 +197,64 @@ function playGame() {
     const resetScoresButton = document.querySelector(".reset-scores-button");
 
 
+    // Helper function to update player scores
+    function updatePlayerScoresMessage() {
+        playerScoresMessage.textContent = `Scores:\n${player1Name} (O): ${player1.getScore()}\n${player2Name} (X): ${player2.getScore()}`;
+    }
+
+    // Helper function to return to main screen
+    function returnToMainScreen() {
+
+        // Save previous names
+        player1Input.value = player1Name;
+        player2Input.value = player2Name;
+
+        gameContainer.setAttribute("hidden", "");
+        finalContainer.setAttribute("hidden", "");
+        startContainer.removeAttribute("hidden");
+
+    }
+
+    // Helper function to color gameboard based off of win condition
+    // see gameboard.checkWinCondition for winCode form
+    function colorBoard(winCode) {
+
+        if (winCode[0] === 0) return; // Draw
+
+        const arrayCode = winCode[1]; // Winning row/column/diagonal eg. 'r1'
+
+        // Find which cells to be colored
+        const cellsToColor = [];
+        if (arrayCode[0] === "r") {
+            const rowIndex = Number(arrayCode[1]);
+            for (let colIndex = 0; colIndex < 3; colIndex++) cellsToColor.push({row: rowIndex, col: colIndex});
+        }
+        else if (arrayCode[0] === "c") {
+            const colIndex = Number(arrayCode[1]);
+            for (let rowIndex = 0; rowIndex < 3; rowIndex++) cellsToColor.push({row: rowIndex, col: colIndex});
+        }
+        else if (arrayCode === "d0") {
+            for (let diaIndex = 0; diaIndex < 3; diaIndex++) cellsToColor.push({row: diaIndex, col:diaIndex});
+        }
+        else if (arrayCode === "d1") {
+            for (let diaIndex = 0; diaIndex < 3; diaIndex++) cellsToColor.push({row: diaIndex, col:(2 - diaIndex)});
+        }
+
+        // Color appropriate cells
+        cells.forEach((cell) => {
+
+            const row = Number(cell.dataset.row);
+            const col = Number(cell.dataset.col);
+
+            for (let colorCell of cellsToColor) {
+                if (colorCell.row === row && colorCell.col === col) cell.style.backgroundColor = CELL_BACKGROUND_COLOR_WIN;
+            }
+
+        });
+
+    }
+
+
     // Game start screen
     let game;
     let player1Name = "Player 1";
@@ -200,16 +264,12 @@ function playGame() {
     const player1 = Player("O");
     const player2 = Player("X");
 
-    // Helper function to update player scores
-    function updatePlayerScoresMessage() {
-        playerScoresMessage.textContent = `Scores:\n${player1Name} (O): ${player1.getScore()}\n${player2Name} (X): ${player2.getScore()}`;
-    }
-
     newGameButton.addEventListener("click", () => {
 
-        // Reset cells to empty
+        // Reset cells to empty and color board to default
         cells.forEach((cell) => {
             cell.textContent = "-";
+            cell.style.backgroundColor = CELL_BACKGROUND_COLOR_DEFAULT;
             cell.removeAttribute("disabled");
         });
 
@@ -256,6 +316,10 @@ function playGame() {
             // Game win condition
             if (gameResult !== -1) {
 
+                // Highlight winning row/column/diagonal
+                const winCode = gameboard.checkWinCondition(player1, player2);
+                colorBoard(winCode);
+
                 // Freeze and reset board
                 gameboard.resetBoard();
                 cells.forEach((cell) => cell.setAttribute("disabled", ""));
@@ -276,18 +340,6 @@ function playGame() {
 
     });
 
-    // Helper function to return to main screen
-    function returnToMainScreen() {
-
-        // Save previous names
-        player1Input.value = player1Name;
-        player2Input.value = player2Name;
-
-        gameContainer.setAttribute("hidden", "");
-        finalContainer.setAttribute("hidden", "");
-        startContainer.removeAttribute("hidden");
-
-    }
 
     // Quit game button
     quitGameButton.addEventListener("click", () => gameboard.resetBoard());
