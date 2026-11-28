@@ -103,9 +103,14 @@ const gameboard = (function () {
 
 // Player object using factory function
 
-function Player(playerName, token) {
+function Player(token) {
 
     let score = 0;
+    let playerName = "Player";
+
+    function setPlayerName(newPlayerName) {
+        playerName = newPlayerName;
+    }
 
     function getPlayerName() {
         return playerName;
@@ -127,17 +132,14 @@ function Player(playerName, token) {
         return score;
     }
 
-    return {getPlayerName, getToken, incrementScore, resetScore, getScore};
+    return {setPlayerName, getPlayerName, getToken, incrementScore, resetScore, getScore};
 
 }
 
 
 // Game object using factory function
 
-function Game (player1Name, player2Name) {
-
-    const player1 = Player(player1Name, "O");
-    const player2 = Player(player2Name, "X");
+function Game (player1, player2) {
 
     let selectedPlayer = player1;
 
@@ -156,7 +158,12 @@ function Game (player1Name, player2Name) {
 
         };
 
-        return gameboard.checkWinCondition(player1, player2);
+        const roundResult = gameboard.checkWinCondition(player1, player2);
+
+        if (roundResult === 1) player1.incrementScore();
+        else if (roundResult === 2) player2.incrementScore();
+
+        return roundResult;
 
     }
 
@@ -178,6 +185,7 @@ function playGame() {
     const currentPlayerMessage = document.querySelector(".current-player");
     const finalContainer = document.querySelector(".final-container");
     const winnerMessage = document.querySelector(".winner-message");
+    const playerScoresMessage = document.querySelector(".player-scores");
     const resetButton = document.querySelector(".reset-button");
 
 
@@ -185,6 +193,10 @@ function playGame() {
     let game;
     let player1Name = "Player 1";
     let player2Name = "Player 2";
+
+    // Create player instances
+    const player1 = Player("O");
+    const player2 = Player("X");
 
     newGameButton.addEventListener("click", () => {
 
@@ -194,15 +206,19 @@ function playGame() {
             cell.removeAttribute("disabled");
         });
 
+        // Update player names
         player1Name = player1Input.value;
         player2Name = player2Input.value;
+
+        player1.setPlayerName(player1Name);
+        player2.setPlayerName(player2Name);
 
         // Initialize current player message
         currentPlayerMessage.removeAttribute("hidden");
         currentPlayerMessage.textContent = `${player1Name}'s turn! (O)`;
 
         // Create game instance
-        game = Game(player1Name, player2Name);
+        game = Game(player1, player2);
 
         startContainer.setAttribute("hidden", "");
         gameContainer.removeAttribute("hidden");
@@ -211,7 +227,6 @@ function playGame() {
     
 
     // Cell click behaviour, this should progress the game
-    let gameResult;
     cells.forEach((cell) => {
 
         const row = Number(cell.dataset.row);
@@ -219,7 +234,7 @@ function playGame() {
 
         cell.addEventListener("click", () => {
 
-            gameResult = game.playRound(row, col); // Play round on clicking cell
+            const gameResult = game.playRound(row, col); // Play round on clicking cell
 
             // Update board visual
             cell.textContent = gameboard.getBoard()[row][col];
@@ -233,10 +248,12 @@ function playGame() {
                 cells.forEach((cell) => cell.setAttribute("disabled", ""));
                 currentPlayerMessage.setAttribute("hidden", "");
 
-                // Winner message
+                // Winner message and final scores
                 if (gameResult === 1) winnerMessage.textContent = `${player1Name} (O) is the winner!`;
                 else if (gameResult === 2) winnerMessage.textContent = `${player2Name} (X) is the winner!`;
                 else winnerMessage.textContent = `It's a draw!`;
+                playerScoresMessage.style.whiteSpace = "pre-line";
+                playerScoresMessage.textContent = `Scores:\n${player1Name} (O): ${player1.getScore()}\n${player2Name} (X): ${player2.getScore()}`;
 
                 finalContainer.removeAttribute("hidden");
 
@@ -250,6 +267,7 @@ function playGame() {
     // Ending screen
     resetButton.addEventListener("click", () => {
 
+        // Save previous names
         player1Input.value = player1Name;
         player2Input.value = player2Name;
 
