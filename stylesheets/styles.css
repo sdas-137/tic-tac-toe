@@ -27,7 +27,7 @@
 }
 
 body {
-    font-family: 'Protest Riot';
+    font-family: 'Protest Riot', sans-serif;
     font-size: 1.6rem;
     color: var(--main-font-color);
     background-color: var(--main-bg-color);
